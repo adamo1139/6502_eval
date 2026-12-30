@@ -1,0 +1,34 @@
+# Leaderboard · v2
+
+<!-- leaderboard:start -->
+**8 models · 11 attempts**
+
+| Rank | Model | Passes | Pass rate | Best matching bytes | Failures |
+| ---: | :--- | ---: | ---: | ---: | :--- |
+| 1 | `openai/gpt-6.2-astra` | 1/1 | 100.0% | 256/256 | — |
+| 1 | `openai/gpt-6.3-astra` | 1/1 | 100.0% | 256/256 | — |
+| 1 | `z-ai/glm-5.4` | 1/1 | 100.0% | 256/256 | — |
+| 4 | `deepseek/deepseek-v4.1-flash-1214` | 0/3 | 0.0% | — | Assembly failed ×3 |
+| 4 | `moonshotai/kimi-k3.1-pro` | 0/1 | 0.0% | 113/256 | Missing instruction coverage ×1 |
+| 4 | `moonshotai/kimi-k3.2-flash` | 0/1 | 0.0% | 115/256 | Missing instruction coverage ×1 |
+| 4 | `prime-intellect/intellect-4` | 0/1 | 0.0% | 10/256 | Missing instruction coverage ×1 |
+| 4 | `z-ai/glm-5.3-flash` | 0/2 | 0.0% | — | No code block ×2 |
+<!-- leaderboard:end -->
+
+Models with the same pass rate share a rank and appear alphabetically.
+Each attempt is a single response. A pass requires all 256 bytes and compliance
+with the source rules. Best matching bytes shows the most positions matched
+in any assembled output, including builds that violated a rule. A dash means
+no build succeeded. With so few attempts, pass rates are preliminary.
+
+[View individual results](results/v2.csv) · [Scoring rules](README.md#scoring)
+
+## Updating the leaderboard
+
+Run `python leaderboard.py --import-runs eval_output` to merge new results by run
+directory name. Review the CSV and leaderboard changes before publishing. The importer
+checks the saved request against the default v2 prompt and verifies the reference
+hash, assembler flags and strict scoring mode. It skips errors and legacy runs.
+Only the run ID, model ID, verdict reason and matching byte count go into the CSV.
+
+Run `python leaderboard.py` to rebuild the table from the committed CSV alone.

@@ -56,4 +56,4 @@ class LeaderboardTests(unittest.TestCase):
         with board.CSV.open(newline="") as source:
             rows = list(csv.DictReader(source))
         self.assertEqual(len(rows), len({r["run"] for r in rows}))
-        self.assertIn(board.render(rows), board.README.read_text(encoding="utf-8"))
+        self.assertIn(board.render(rows), board.LEADERBOARD.read_text(encoding="utf-8"))

@@ -1,4 +1,4 @@
-"""Update the public v2 results and README from local evaluation runs."""
+"""Update the public v2 results and leaderboard from local evaluation runs."""
 
 import argparse
 import csv
@@ -12,7 +12,7 @@ from pathlib import Path
 
 ev = importlib.import_module("6502eval")
 CSV = ev.ROOT / "results/v2.csv"
-README = ev.ROOT / "README.md"
+LEADERBOARD = ev.ROOT / "LEADERBOARD.md"
 START = "<!-- leaderboard:start -->"
 END = "<!-- leaderboard:end -->"
 FIELDS = ["run", "model", "reason", "matching_bytes"]
@@ -112,9 +112,9 @@ def main():
             writer.writeheader()
             writer.writerows(rows[k] for k in sorted(rows))
     table = render(rows.values())
-    before, rest = README.read_text(encoding="utf-8").split(START)
+    before, rest = LEADERBOARD.read_text(encoding="utf-8").split(START)
     _, after = rest.split(END)
-    README.write_text(f"{before}{START}\n{table}\n{END}{after}", encoding="utf-8")
+    LEADERBOARD.write_text(f"{before}{START}\n{table}\n{END}{after}", encoding="utf-8")
     print(table)
 
 
