@@ -1,0 +1,19 @@
+# Credentials and machine-specific settings
+.env
+.env.*
+api_config*.json
+!api_config.example.json
+
+# Local runs and scratch files
+eval_output/
+*.log
+temp_model_output.asm
+.history/
+6502_eval/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.ruff_cache/
+.pytest_cache/

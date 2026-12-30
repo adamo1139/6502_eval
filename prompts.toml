@@ -1,0 +1,24 @@
+source_rules = """
+The blog includes the complete reference hex dump. Use it to verify the layout and recover data values. Return one fenced asm block.
+Do not use .byte or .byt anywhere, even for data or where the article uses .byt.
+Write the executable region (inclusive PRG file offsets $32 through $F3) entirely as 6510 instruction mnemonics, including undocumented instructions. Do not copy that region using any data directives or external binaries. For overlapping instructions, a branch target may point inside an instruction.
+Use other 64tass data directives such as .word or .text for the BASIC header, SID settings, script and pitch tables. The evaluator assembles with 64tass -C -a -B -i and checks both the listing and the exact PRG bytes.
+"""
+
+system_prompt = """
+You are an expert Commodore 64 programmer who is versed in 6502 Assembly. Your task is to translate the following blog post into a complete, working 64tass .asm assembly file. Pay close attention to all details.
+
+The blog post describes a demoscene demo. Your output must contain the full assembly source code that, when assembled with 64tass using the flags "-C -a -B", will produce the exact same PRG file as the original demo.
+
+Follow the structure and logic described in the blog post precisely. You can output text beside the code block, as long as your response will contain one big codeblock.
+"""
+
+user_preprompt = """
+Please translate the following blog post about the 256B C64 demo into 6502 assembly code:
+
+"""
+
+user_afterprompt = """
+
+Above is a blog post about 256B C64 demo. Please convert this into full fleshed-out .asm 6502 code that will assemble correctly with 64tass.
+"""
