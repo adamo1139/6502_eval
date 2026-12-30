@@ -5,6 +5,31 @@ This one-shot benchmark uses [A Mind Is Born](https://linusakesson.net/scene/a-m
 by Linus Åkesson. The offline tests use J.B. Langston’s 64tass transcription in
 `reference/a_mind_is_born.asm`. The article, demo and transcription belong to their respective authors.
 
+## Leaderboard · v2
+
+<!-- leaderboard:start -->
+**8 models · 11 attempts**
+
+| Rank | Model | Passes | Pass rate | Best matching bytes | Failures |
+| ---: | :--- | ---: | ---: | ---: | :--- |
+| 1 | `openai/gpt-6.2-astra` | 1/1 | 100.0% | 256/256 | — |
+| 1 | `openai/gpt-6.3-astra` | 1/1 | 100.0% | 256/256 | — |
+| 1 | `z-ai/glm-5.4` | 1/1 | 100.0% | 256/256 | — |
+| 4 | `deepseek/deepseek-v4.1-flash-1214` | 0/3 | 0.0% | — | Assembly failed ×3 |
+| 4 | `moonshotai/kimi-k3.1-pro` | 0/1 | 0.0% | 113/256 | Missing instruction coverage ×1 |
+| 4 | `moonshotai/kimi-k3.2-flash` | 0/1 | 0.0% | 115/256 | Missing instruction coverage ×1 |
+| 4 | `prime-intellect/intellect-4` | 0/1 | 0.0% | 10/256 | Missing instruction coverage ×1 |
+| 4 | `z-ai/glm-5.3-flash` | 0/2 | 0.0% | — | No code block ×2 |
+<!-- leaderboard:end -->
+
+Models with the same pass rate share a rank and appear alphabetically.
+Each attempt is a single response. A pass requires all 256 bytes and compliance
+with the source rules. Best matching bytes shows the most positions matched
+in any assembled output, including builds that violated a rule. A dash means
+no build succeeded. With so few attempts, pass rates are preliminary.
+
+[View individual results](results/v2.csv) · [Scoring rules](#scoring)
+
 ## Quick start
 
 Install Python 3.9+ and put `64tass` on your PATH. From the repository root, run
@@ -30,6 +55,16 @@ to `config/api_config.json`, fill in the values and run `python 6502eval.py`.
 Use `--api-config FILE` for another config path. Keep keys and run logs private.
 Assemble untrusted model output in an isolated environment without sensitive files.
 
+## Updating the leaderboard
+
+Run `python leaderboard.py --import-runs eval_output` to merge new results by run
+directory name. Review the CSV and README diff before publishing. The importer
+checks the saved request against the default v2 prompt and verifies the reference
+hash, assembler flags and strict scoring mode. It skips errors and legacy runs.
+Only the run ID, model ID, verdict reason and matching byte count go into the CSV.
+
+Run `python leaderboard.py` to rebuild the table from the committed CSV alone.
+
 ## Repository layout
 
 | Directory | Contents |
@@ -37,6 +72,7 @@ Assemble untrusted model output in an isolated environment without sensitive fil
 | `inputs/` | Prompt templates and both versions of the article |
 | `reference/` | Original PRG and annotated 64tass assembly |
 | `config/` | Example configuration and your ignored local configuration |
+| `results/` | Public leaderboard data |
 | `tests/` | Offline pipeline tests |
 | `eval_output/` | Local results created under the current working directory |
 

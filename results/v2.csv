@@ -1,0 +1,12 @@
+run,model,reason,matching_bytes
+run_20261229_185116_3r2z046m,deepseek/deepseek-v4.1-flash-1214,compilation_failed,
+run_20261229_190811__hhrbxtb,openai/gpt-6.3-astra,identical,256
+run_20261229_191047_7g8lsw4b,openai/gpt-6.2-astra,identical,256
+run_20261229_191146_44k0pbfc,deepseek/deepseek-v4.1-flash-1214,compilation_failed,
+run_20261229_191848_qvm64hju,deepseek/deepseek-v4.1-flash-1214,compilation_failed,
+run_20261229_193644_2wycwjrz,z-ai/glm-5.3-flash,no_code,
+run_20261229_194854_mb8nci2p,z-ai/glm-5.3-flash,no_code,
+run_20261229_220825_r50x_6u_,z-ai/glm-5.4,identical,256
+run_20261229_225230_j62441j1,prime-intellect/intellect-4,non_instruction_code,10
+run_20261229_233243_wzudnbii,moonshotai/kimi-k3.2-flash,non_instruction_code,115
+run_20261229_233655_aqfy05db,moonshotai/kimi-k3.1-pro,non_instruction_code,113
