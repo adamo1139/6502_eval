@@ -15,3 +15,13 @@ run_20261230_144106_b3rfgbfj,anthropic/claude-opus-5.5,non_instruction_code,256
 run_20261230_144516_u2lmxlxb,anthropic/claude-opus-5.6,identical,256
 run_20261230_145034_xq6a16tj,anthropic/claude-opus-5.5,byte_mismatch,251
 run_20261230_145411_fle272gw,openai/gpt-6-astra,identical,256
+run_20261230_145720_4yyn4jcp,z-ai/glm-5.3,no_code,
+run_20261230_145720_51p0p52o,z-ai/glm-5.3,no_code,
+run_20261230_145720_czlrzsov,z-ai/glm-5.3,compilation_failed,
+run_20261230_145720_op61koaf,z-ai/glm-5.3,no_code,
+run_20261230_145720_rkgullvd,z-ai/glm-5.3,no_code,
+run_20261230_152812_40awnlvu,z-ai/glm-5.4,no_code,
+run_20261230_152812_4ltaxgou,z-ai/glm-5.4,compilation_failed,
+run_20261230_152812_avsb03yv,z-ai/glm-5.4,non_instruction_code,113
+run_20261230_152812_g5fbw3ym,z-ai/glm-5.4,no_code,
+run_20261230_152812_r08h7nn1,z-ai/glm-5.4,compilation_failed,
