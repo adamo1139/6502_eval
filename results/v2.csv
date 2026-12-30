@@ -10,3 +10,8 @@ run_20261229_220825_r50x_6u_,z-ai/glm-5.4,identical,256
 run_20261229_225230_j62441j1,prime-intellect/intellect-4,non_instruction_code,10
 run_20261229_233243_wzudnbii,moonshotai/kimi-k3.2-flash,non_instruction_code,115
 run_20261229_233655_aqfy05db,moonshotai/kimi-k3.1-pro,non_instruction_code,113
+run_20261230_141729_gf3as2tn,google/gemini-4-neon,non_instruction_code,39
+run_20261230_144106_b3rfgbfj,anthropic/claude-opus-5.5,non_instruction_code,256
+run_20261230_144516_u2lmxlxb,anthropic/claude-opus-5.6,identical,256
+run_20261230_145034_xq6a16tj,anthropic/claude-opus-5.5,byte_mismatch,251
+run_20261230_145411_fle272gw,openai/gpt-6-astra,identical,256
