@@ -52,3 +52,11 @@ run_20261230_184244_uv4rru7d,deepseek/deepseek-v4.1-flash-1214,compilation_faile
 run_20261230_184244_znh406vh,deepseek/deepseek-v4.1-flash-1214,compilation_failed,
 run_20261230_184606_8f27h4h0,amazon/ergo-1.0,compilation_failed,
 run_20261230_184606_9yvehwad,amazon/ergo-1.0,compilation_failed,
+run_20261230_185441_2mx1ewvq,tencent/hy4.1-flash,no_code,
+run_20261230_185441_7s3ukbyc,tencent/hy4.1-flash,non_instruction_code,115
+run_20261230_185441__zmmqkbu,tencent/hy4.1-flash,no_code,
+run_20261230_185441_p1899bqw,tencent/hy4.1-flash,no_code,
+run_20261230_185441_xvhx41cr,tencent/hy4.1-flash,non_instruction_code,111
+run_20261230_185445_g6_013l4,openai/gpt-6.2-sol,identical,256
+run_20261230_185445_h2tfge4z,openai/gpt-6.2-sol,identical,256
+run_20261230_185445_loe34kn4,openai/gpt-6.2-sol,byte_mismatch,255
