@@ -32,7 +32,12 @@ no build succeeded. With so few attempts, pass rates are preliminary.
 ## Updating the leaderboard
 
 Run `python leaderboard.py --import-runs eval_output` to merge new results by run
-directory name. Review the CSV and leaderboard changes before publishing. The importer
+directory name. By default this commits any pending changes in `LEADERBOARD.md`
+and `results/v2.csv`, including earlier edits to those two files. Other staged
+files stay staged. An unchanged leaderboard creates no commit. Use `--no-commit`
+to review edits first. Run `git push origin main` to publish the commits.
+
+The importer
 checks the saved request against the default v2 prompt and verifies the reference
 hash, assembler flags and strict scoring mode. It skips errors and legacy runs.
 Only the run ID, model ID, verdict reason and matching byte count go into the CSV.

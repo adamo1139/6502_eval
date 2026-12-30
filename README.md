@@ -53,7 +53,8 @@ and interval are unavailable. A batch exits with 2 for any error, 1 for any
 failure without errors, and 0 if all attempts pass.
 
 Run `python leaderboard.py --import-runs eval_output` to include eligible
-attempts in the leaderboard. It counts each run once across batches.
+attempts in the leaderboard and commit both results files locally. Add
+`--no-commit` to review changes first. Each run counts once across batches.
 
 ## Repository layout
 

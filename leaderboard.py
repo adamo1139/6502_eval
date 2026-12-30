@@ -6,6 +6,7 @@ import hashlib
 import importlib
 import json
 import re
+import subprocess
 from collections import Counter, defaultdict
 from fractions import Fraction
 from pathlib import Path
@@ -91,13 +92,32 @@ def render(rows):
     return "\n".join(lines)
 
 
+def commit_results():
+    paths = [str(path.relative_to(ev.ROOT)) for path in (LEADERBOARD, CSV)]
+    diff = subprocess.run(["git", "diff", "--quiet", "HEAD", "--", *paths], cwd=ev.ROOT)
+    if diff.returncode == 0:
+        print("Leaderboard unchanged. No commit needed.")
+        return
+    if diff.returncode != 1:
+        diff.check_returncode()
+    # Both files are tracked. Leave any unrelated staged work in the index.
+    subprocess.run(
+        ["git", "commit", "--only", "-m", "Update v2 leaderboard results", "--", *paths],
+        cwd=ev.ROOT,
+        check=True,
+    )
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--import-runs",
         type=Path,
         metavar="DIR",
-        help="Merge local scored runs into results/v2.csv",
+        help="Merge local scored runs and commit leaderboard changes",
+    )
+    parser.add_argument(
+        "--no-commit", action="store_true", help="Leave imported changes uncommitted"
     )
     args = parser.parse_args()
     rows = {}
@@ -118,7 +138,12 @@ def main():
     before, rest = LEADERBOARD.read_text(encoding="utf-8").split(START)
     _, after = rest.split(END)
     LEADERBOARD.write_text(f"{before}{START}\n{table}\n{END}{after}", encoding="utf-8")
-    print(table)
+    print(table, flush=True)
+    if args.import_runs and not args.no_commit:
+        try:
+            commit_results()
+        except (OSError, subprocess.CalledProcessError) as exc:
+            parser.error(f"Results saved locally but Git could not commit them: {exc}")
 
 
 if __name__ == "__main__":
