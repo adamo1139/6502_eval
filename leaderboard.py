@@ -10,6 +10,8 @@ from collections import Counter, defaultdict
 from fractions import Fraction
 from pathlib import Path
 
+from batch import wilson_interval
+
 ev = importlib.import_module("6502eval")
 CSV = ev.ROOT / "results/v2.csv"
 LEADERBOARD = ev.ROOT / "LEADERBOARD.md"
@@ -61,8 +63,8 @@ def render(rows):
     lines = [
         f"**{len(groups)} models · {len(rows)} attempts**",
         "",
-        "| Rank | Model | Passes | Pass rate | Best matching bytes | Failures |",
-        "| ---: | :--- | ---: | ---: | ---: | :--- |",
+        "| Rank | Model | Passes | Pass rate | 95% CI | Best matching bytes | Failures |",
+        "| ---: | :--- | ---: | ---: | ---: | ---: | :--- |",
     ]
     scores = []
     for model, runs in groups.items():
@@ -71,12 +73,13 @@ def render(rows):
         best = max((int(r["matching_bytes"]) for r in runs if r["matching_bytes"]), default=None)
         failures = ", ".join(f"{FAILURES[k]} ×{n}" for k, n in sorted(counts.items()))
         rate = Fraction(passed, len(runs))
+        low, high = wilson_interval(passed, len(runs))
         score = "—" if best is None else f"{best}/256"
         scores.append(
             (
                 -rate,
                 model,
-                f"`{model}` | {passed}/{len(runs)} | {float(rate):.1%} | {score} | {failures or '—'} |",
+                f"`{model}` | {passed}/{len(runs)} | {float(rate):.1%} | {low:.1%}–{high:.1%} | {score} | {failures or '—'} |",
             )
         )
     previous = None

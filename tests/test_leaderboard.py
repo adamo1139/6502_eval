@@ -19,8 +19,8 @@ class LeaderboardTests(unittest.TestCase):
         ]
         table = board.render(rows)
         self.assertIn("| 1 | `a` | 1/2 | 50.0%", table)
-        self.assertIn("| 2 | `b` | 0/1 | 0.0% | 256/256", table)
-        self.assertIn("| 2 | `c` | 0/1 | 0.0% | —", table)
+        self.assertIn("| 2 | `b` | 0/1 | 0.0% | 0.0%–79.3% | 256/256", table)
+        self.assertIn("| 2 | `c` | 0/1 | 0.0% | 0.0%–79.3% | —", table)
 
     def test_only_comparable_runs(self):
         ev = board.ev

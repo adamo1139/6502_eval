@@ -15,6 +15,8 @@ import requests
 import toml
 from dotenv import dotenv_values
 
+from batch import run_batch
+
 ROOT = Path(__file__).resolve().parent
 INPUTS = ROOT / "inputs"
 REFERENCE = ROOT / "reference" / "a_mind_is_born.prg"
@@ -71,7 +73,6 @@ def build_request(args, model):
 
 def generate(endpoint, key, payload, run):
     headers = {"Authorization": f"Bearer {key}"}
-    print(f"Evaluating {payload['model']}...", flush=True)
     with requests.post(
         endpoint, headers=headers, json=payload, stream=True, timeout=1800, allow_redirects=False
     ) as response:
@@ -168,7 +169,6 @@ def score(run, compiler, reference, result):
         if violation:
             message += f", {violation}"
     (run / "validation.log").write_text(message + "\n")
-    print(message)
     if violation:
         return "FAIL", violation
     return ("PASS", "identical") if actual == reference else ("FAIL", "byte_mismatch")
@@ -219,21 +219,27 @@ def evaluate(args, run):
         payload = build_request(args, model)
         (run / "request.json").write_text(json.dumps(payload, indent=2))
         stage = "generation"
+        if args.runs == 1:
+            print(f"Evaluating {model}...", flush=True)
         generate(endpoint, key, payload, run)
         stage = "scoring"
         status, reason = score(run, str(Path(compiler).absolute()), reference, result)
     except (OSError, ValueError, KeyError, RuntimeError, subprocess.TimeoutExpired) as exc:
         status, reason = "ERROR", stage
         result["error"] = str(exc).replace(key, "[redacted]") if key else str(exc)
-        print(result["error"])
     result.update(status=status, reason=reason)
     (run / "result.json").write_text(json.dumps(result, indent=2) + "\n")
     summary = f"{result['model']}  {status} ({reason})  {run}"
     (run / "evaluation.log").write_text(summary + "\n" + result.get("error", ""))
-    print(summary, flush=True)
+    if args.runs == 1:
+        if "error" in result:
+            print(result["error"])
+        elif result["compiled"]:
+            print((run / "validation.log").read_text().strip())
+        print(summary, flush=True)
     if args.emulate and result["compiled"]:
         emulate(run / PRG)
-    return EXIT[status]
+    return result
 
 
 def main(argv=None):
@@ -254,16 +260,28 @@ def main(argv=None):
         action="store_true",
         help="Launch VICE after successful assembly, even on mismatch",
     )
+    parser.add_argument("--runs", type=int, default=1, help="Total attempts (default 1)")
+    parser.add_argument(
+        "--parallel", type=int, default=4, help="Maximum concurrent attempts (default 4)"
+    )
     args = parser.parse_args(argv)
+    if args.runs < 1 or args.parallel < 1:
+        parser.error("--runs and --parallel must be positive")
+    if args.runs > 1 and args.emulate:
+        parser.error("--emulate is available for single runs only")
     if args.openrouter and not args.model:
         parser.error("--openrouter requires --model")
     try:
         Path(args.output_dir).mkdir(parents=True, exist_ok=True)
         prefix = datetime.now().strftime("run_%Y%m%d_%H%M%S_")
-        run = Path(tempfile.mkdtemp(prefix=prefix, dir=args.output_dir))
+        runs = [
+            Path(tempfile.mkdtemp(prefix=prefix, dir=args.output_dir)) for _ in range(args.runs)
+        ]
+        if args.runs > 1:
+            return run_batch(args, runs, evaluate)
+        return EXIT[evaluate(args, runs[0])["status"]]
     except OSError as exc:
-        parser.error(f"Cannot create run directory: {exc}")
-    return evaluate(args, run)
+        parser.error(f"Evaluation I/O error: {exc}")
 
 
 if __name__ == "__main__":

@@ -32,6 +32,29 @@ to `config/api_config.json`, fill in the values and run `python 6502eval.py`.
 Use `--api-config FILE` for another config path. Keep keys and run logs private.
 Assemble untrusted model output in an isolated environment without sensitive files.
 
+## Repeated attempts
+
+To run ten one-shot requests for one model, with up to three in flight at once, use
+
+```sh
+python 6502eval.py --openrouter --model google/gemini-4-neon --runs 10 --parallel 3
+```
+
+Each request may incur a separate charge. The defaults are one attempt and
+a concurrency limit of four. Use `--parallel 1` for sequential attempts.
+Playback with `--emulate` is available for single attempts only.
+
+Each attempt gets its own run directory. The batch also writes
+`eval_output/batch_*.json` with run IDs, outcome counts, reasons, pass rate
+and a 95% Wilson confidence interval. The estimate assumes independent attempts
+with a stable pass probability. Provider caching can reduce independence.
+Errors are excluded from the denominator. If every attempt errors, the rate
+and interval are unavailable. A batch exits with 2 for any error, 1 for any
+failure without errors, and 0 if all attempts pass.
+
+Run `python leaderboard.py --import-runs eval_output` to include eligible
+attempts in the leaderboard. It counts each run once across batches.
+
 ## Repository layout
 
 | Directory | Contents |
@@ -53,7 +76,7 @@ file offsets `$32` through `$F3`. Other data directives are allowed for the head
 SID settings, script and pitch tables. A verbatim data dump fails even if the PRG matches.
 Use `--blog inputs/blog_v1.txt` for the historical prompt and byte-only scoring without the dump.
 
-Each invocation submits the same system prompt and blog once, without repair or retries.
+Each attempt submits the same system prompt and blog once, without repair or retries.
 The CLI prints progress and the verdict. The streamed response stays in the run directory.
 The evaluator assembles the first triple-backtick block with `64tass -C -a -B -i`.
 Put fences on their own lines. Surrounding prose is ignored. Assembly comments
