@@ -71,7 +71,7 @@ def build_request(args, model):
 
 def generate(endpoint, key, payload, run):
     headers = {"Authorization": f"Bearer {key}"}
-    print(f"Streaming response from {payload['model']}...", flush=True)
+    print(f"Evaluating {payload['model']}...", flush=True)
     with requests.post(
         endpoint, headers=headers, json=payload, stream=True, timeout=1800, allow_redirects=False
     ) as response:
@@ -105,8 +105,6 @@ def generate(endpoint, key, payload, run):
                 chunk = (choice.get("delta") or {}).get("content")
                 if chunk:
                     answer.write(chunk)
-                    print(chunk, end="", flush=True)
-            print()
             if not finished:
                 raise ValueError("Incomplete API stream")
 
@@ -133,11 +131,13 @@ def source_violation(code, listing, actual):
 
 def score(run, compiler, reference, result):
     answer = (run / "reconstructed_model_response.txt").read_text(encoding="utf-8")
-    block = re.search(r"```(?i:assembly|asm|6502|64tass)?\s*(.*?)\s*```", answer, re.S)
-    if not block or not block[1].strip():
+    # Only a standalone fence closes the block. Comments may contain backticks.
+    block = re.search(r"^[ \t]*```[^`\n]*\n(.*?)^[ \t]*```[ \t]*$", answer, re.M | re.S)
+    code = block[1].strip() if block else ""
+    if not code:
         return "FAIL", "no_code"
     source = run / "parsed_model_output.asm"
-    source.write_text(block[1].strip(), encoding="utf-8")
+    source.write_text(code, encoding="utf-8")
     prg = run / PRG
     with (run / "compilation.log").open("wb") as log:
         proc = subprocess.run(
@@ -164,7 +164,7 @@ def score(run, compiler, reference, result):
     message = f"{len(actual)} bytes, {result['differing_bytes']} differing positions"
     violation = None
     if result["strict_source"]:
-        violation = source_violation(block[1], (run / "assembly.lst").read_text(), actual)
+        violation = source_violation(code, (run / "assembly.lst").read_text(), actual)
         if violation:
             message += f", {violation}"
     (run / "validation.log").write_text(message + "\n")

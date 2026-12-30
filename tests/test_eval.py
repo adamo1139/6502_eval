@@ -60,7 +60,7 @@ class PipelineTests(unittest.TestCase):
             patch.object(ev.requests, "post") as post,
             patch.object(ev, "emulate") as vice,
             patch.dict(ev.os.environ, {"OPENROUTER_API_KEY": "mock-key"}),
-            contextlib.redirect_stdout(io.StringIO()),
+            contextlib.redirect_stdout(io.StringIO()) as stdout,
         ):
             response = post.return_value.__enter__.return_value
             response.status_code = http
@@ -83,6 +83,10 @@ class PipelineTests(unittest.TestCase):
             post.assert_called_once()
             self.assertEqual(post.call_args.kwargs["json"]["model"], "test/model")
             (run,) = Path(tmp).iterdir()
+            if http == 200:
+                self.assertEqual((run / "reconstructed_model_response.txt").read_text(), answer)
+                self.assertNotIn(answer, stdout.getvalue())
+                self.assertIn(expected[1], stdout.getvalue())
             result = json.loads((run / "result.json").read_text())
             self.assertNotIn("mock-key", str(result))
             self.assertEqual((code, result["status"], result["reason"]), expected)
@@ -121,6 +125,20 @@ class PipelineTests(unittest.TestCase):
         src = "*=$0801\n" + "\n".join(f".text ${b:02x}" for b in data)
         result = self.run_case(f"```asm\n{src}\n```", (1, "FAIL", "non_instruction_code"))
         self.assertEqual(result["differing_bytes"], 0)
+
+    def test_comments_and_fences(self):
+        answer = """The ```asm marker starts a program.
+```asm
+; Comment with ``` and .byte
+*=$0801
+.text $0d ; .byt is only a comment
+```
+Trailing prose.
+```asm
+.error "ignore this second block"
+```"""
+        result = self.run_case(answer, (1, "FAIL", "byte_mismatch"))
+        self.assertEqual(result["size"], 3)
 
     def test_shorter(self):
         result = self.run_case("```asm\n*=$0801\n.text $0d\n```", (1, "FAIL", "byte_mismatch"))

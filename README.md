@@ -54,7 +54,10 @@ SID settings, script and pitch tables. A verbatim data dump fails even if the PR
 Use `--blog inputs/blog_v1.txt` for the historical prompt and byte-only scoring without the dump.
 
 Each invocation submits the same system prompt and blog once, without repair or retries.
-Only the first fenced block in the final answer is assembled with 64tass -C -a -B -i.
+The CLI prints progress and the verdict. The streamed response stays in the run directory.
+The evaluator assembles the first triple-backtick block with `64tass -C -a -B -i`.
+Put fences on their own lines. Surrounding prose is ignored. Assembly comments
+beginning with `;` are preserved and excluded from the directive check.
 The entire PRG including the load address must match `reference/a_mind_is_born.prg`.
 
 | Exit | Result | Meaning |
