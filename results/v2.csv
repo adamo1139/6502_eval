@@ -25,3 +25,13 @@ run_20261230_152812_4ltaxgou,z-ai/glm-5.4,compilation_failed,
 run_20261230_152812_avsb03yv,z-ai/glm-5.4,non_instruction_code,113
 run_20261230_152812_g5fbw3ym,z-ai/glm-5.4,no_code,
 run_20261230_152812_r08h7nn1,z-ai/glm-5.4,compilation_failed,
+run_20261230_175743_1vlrmahe,mistralai/mistral-5-flash,compilation_failed,
+run_20261230_175743_57l2j0yx,mistralai/mistral-5-flash,compilation_failed,
+run_20261230_175743_l1z_chtg,mistralai/mistral-5-flash,compilation_failed,
+run_20261230_175743_vs7rhkv2,mistralai/mistral-5-flash,non_instruction_code,115
+run_20261230_175743_z6wk1lpt,mistralai/mistral-5-flash,compilation_failed,
+run_20261230_180412__y9ig1a4,tencent/hy4.1-flash,non_instruction_code,115
+run_20261230_180412_a6qf919g,tencent/hy4.1-flash,non_instruction_code,189
+run_20261230_180412_m8mpz_ql,tencent/hy4.1-flash,no_code,
+run_20261230_180412_vbpw3cr6,tencent/hy4.1-flash,no_code,
+run_20261230_180412_z904363t,tencent/hy4.1-flash,compilation_failed,

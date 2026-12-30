@@ -1,7 +1,7 @@
 # Leaderboard · v2
 
 <!-- leaderboard:start -->
-**13 models · 26 attempts**
+**15 models · 36 attempts**
 
 | Rank | Model | Passes | Pass rate | 95% CI | Best matching bytes | Failures |
 | ---: | :--- | ---: | ---: | ---: | ---: | :--- |
@@ -13,9 +13,11 @@
 | 6 | `anthropic/claude-opus-5.5` | 0/2 | 0.0% | 0.0%–65.8% | 256/256 | Byte mismatch ×1, Missing instruction coverage ×1 |
 | 6 | `deepseek/deepseek-v4.1-flash-1214` | 0/3 | 0.0% | 0.0%–56.2% | — | Assembly failed ×3 |
 | 6 | `google/gemini-4-neon` | 0/1 | 0.0% | 0.0%–79.3% | 39/256 | Missing instruction coverage ×1 |
+| 6 | `mistralai/mistral-5-flash` | 0/5 | 0.0% | 0.0%–43.4% | 115/256 | Assembly failed ×4, Missing instruction coverage ×1 |
 | 6 | `moonshotai/kimi-k3.1-pro` | 0/1 | 0.0% | 0.0%–79.3% | 113/256 | Missing instruction coverage ×1 |
 | 6 | `moonshotai/kimi-k3.2-flash` | 0/1 | 0.0% | 0.0%–79.3% | 115/256 | Missing instruction coverage ×1 |
 | 6 | `prime-intellect/intellect-4` | 0/1 | 0.0% | 0.0%–79.3% | 10/256 | Missing instruction coverage ×1 |
+| 6 | `tencent/hy4.1-flash` | 0/5 | 0.0% | 0.0%–43.4% | 189/256 | Assembly failed ×1, No code block ×2, Missing instruction coverage ×2 |
 | 6 | `z-ai/glm-5.3` | 0/5 | 0.0% | 0.0%–43.4% | — | Assembly failed ×1, No code block ×4 |
 | 6 | `z-ai/glm-5.3-flash` | 0/2 | 0.0% | 0.0%–65.8% | — | No code block ×2 |
 <!-- leaderboard:end -->
