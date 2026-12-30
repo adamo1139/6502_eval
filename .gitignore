@@ -7,9 +7,7 @@ api_config*.json
 # Local runs and scratch files
 eval_output/
 *.log
-temp_model_output.asm
 .history/
-6502_eval/
 
 # Python
 __pycache__/

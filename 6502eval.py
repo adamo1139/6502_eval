@@ -15,6 +15,9 @@ import requests
 import toml
 from dotenv import dotenv_values
 
+ROOT = Path(__file__).resolve().parent
+INPUTS = ROOT / "inputs"
+REFERENCE = ROOT / "reference" / "a_mind_is_born.prg"
 OPENROUTER = "https://openrouter.ai/api/v1/chat/completions"
 FLAGS = ["-C", "-a", "-B", "-i"]
 PRG = "generated_model_output.prg"
@@ -31,7 +34,7 @@ def credentials(args):
     model = args.model or config.get("model_name")
     key = config.get("api_key")
     if endpoint == OPENROUTER:
-        env = dotenv_values(Path(__file__).with_name(".env"))
+        env = dotenv_values(ROOT / ".env")
         key = os.getenv("OPENROUTER_API_KEY", "").strip() or env.get("OPENROUTER_API_KEY") or key
     if not all(isinstance(value, str) and value.strip() for value in (endpoint, model, key)):
         raise ValueError(
@@ -53,10 +56,7 @@ def build_request(args, model):
     if not all((system, before, after, blog)):
         raise ValueError("Empty prompt or blog")
     if strict_source(args):
-        rules = (
-            prompts.get("source_rules")
-            or toml.load(Path(__file__).with_name("prompts.toml"))["source_rules"]
-        )
+        rules = prompts.get("source_rules") or toml.load(INPUTS / "prompts.toml")["source_rules"]
         system += "\n" + rules
     user = f"{before}\n\n--- BLOG CONTENT START ---\n{blog}\n--- BLOG CONTENT END ---\n\n{after}"
     return {
@@ -238,13 +238,13 @@ def evaluate(args, run):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--blog", default="blog.txt")
-    parser.add_argument("--prompts", default="prompts.toml")
-    parser.add_argument("--reference_prg", default="a_mind_is_born.prg")
+    parser.add_argument("--blog", default=INPUTS / "blog.txt")
+    parser.add_argument("--prompts", default=INPUTS / "prompts.toml")
+    parser.add_argument("--reference_prg", default=REFERENCE)
     parser.add_argument("--output_dir", default="eval_output")
     parser.add_argument("--tass_path", default="64tass")
     provider = parser.add_mutually_exclusive_group()
-    provider.add_argument("--api-config", default="api_config.json")
+    provider.add_argument("--api-config", default=ROOT / "config" / "api_config.json")
     provider.add_argument(
         "--openrouter", action="store_true", help="Use OpenRouter and OPENROUTER_API_KEY"
     )

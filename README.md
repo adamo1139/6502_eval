@@ -3,7 +3,7 @@
 Can a model turn a technical article into a byte-exact Commodore 64 program?
 This one-shot benchmark uses [A Mind Is Born](https://linusakesson.net/scene/a-mind-is-born/index.php)
 by Linus Åkesson. The offline tests use J.B. Langston’s 64tass transcription in
-`working_human_made.asm`. The article, demo and transcription belong to their respective authors.
+`reference/a_mind_is_born.asm`. The article, demo and transcription belong to their respective authors.
 
 ## Quick start
 
@@ -13,7 +13,7 @@ Install Python 3.9+ and put `64tass` on your PATH. From the repository root, run
 python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install -r requirements.txt
-python -m unittest -v test_eval
+python -m unittest -v
 ```
 
 The tests use the real assembler and simulate the API and emulator.
@@ -25,24 +25,34 @@ Live requests may incur provider charges.
 python 6502eval.py --openrouter --model provider/model-id
 ```
 
-For another OpenAI-compatible streaming endpoint, copy `api_config.example.json`
-to `api_config.json`, fill in the values and run `python 6502eval.py`.
+For another OpenAI-compatible streaming endpoint, copy `config/api_config.example.json`
+to `config/api_config.json`, fill in the values and run `python 6502eval.py`.
 Use `--api-config FILE` for another config path. Keep keys and run logs private.
 Assemble untrusted model output in an isolated environment without sensitive files.
 
+## Repository layout
+
+| Directory | Contents |
+| --- | --- |
+| `inputs/` | Prompt templates and both versions of the article |
+| `reference/` | Original PRG and annotated 64tass assembly |
+| `config/` | Example configuration and your ignored local configuration |
+| `tests/` | Offline pipeline tests |
+| `eval_output/` | Local results created under the current working directory |
+
 ## Scoring
 
-The default input (v2, `blog.txt`) includes the complete 256-byte hex dump from
-`a_mind_is_born.prg`. The dump takes precedence over the prose, including the BASIC
+The default input (v2, `inputs/blog.txt`) includes the complete 256-byte hex dump from
+`reference/a_mind_is_born.prg`. The dump takes precedence over the prose, including the BASIC
 line pointer. The source must avoid `.byte` and `.byt` everywhere. The evaluator checks
 the 64tass listing (`assembly.lst`) for instructions covering all 194 bytes at
 file offsets `$32` through `$F3`. Other data directives are allowed for the header,
 SID settings, script and pitch tables. A verbatim data dump fails even if the PRG matches.
-Use `--blog blog_v1.txt` for the historical prompt and byte-only scoring without the dump.
+Use `--blog inputs/blog_v1.txt` for the historical prompt and byte-only scoring without the dump.
 
 Each invocation submits the same system prompt and blog once, without repair or retries.
 Only the first fenced block in the final answer is assembled with 64tass -C -a -B -i.
-The entire PRG including the load address must match `a_mind_is_born.prg`.
+The entire PRG including the load address must match `reference/a_mind_is_born.prg`.
 
 | Exit | Result | Meaning |
 | --- | --- | --- |
@@ -62,7 +72,7 @@ To play the original with the same settings, run
 
 ```sh
 flatpak run net.sf.VICE -model c64c -sidenginemodel 257 +autostartwithcolon \
-  -autostart "$PWD/a_mind_is_born.prg"
+  -autostart "$PWD/reference/a_mind_is_born.prg"
 ```
 
 This selects a PAL C64C with reSID 8580. The plus sign in `+autostartwithcolon`

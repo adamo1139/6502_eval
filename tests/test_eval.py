@@ -13,7 +13,9 @@ ev = importlib.import_module("6502eval")
 class PipelineTests(unittest.TestCase):
     def test_config_example(self):
         args = ev.argparse.Namespace(
-            openrouter=False, api_config="api_config.example.json", model="override"
+            openrouter=False,
+            api_config=ev.ROOT / "config" / "api_config.example.json",
+            model="override",
         )
         endpoint, model, key = ev.credentials(args)
         self.assertEqual(
@@ -52,7 +54,7 @@ class PipelineTests(unittest.TestCase):
                     check=True,
                 )
 
-    def run_case(self, answer, expected, *, done=True, http=200, blog="blog.txt"):
+    def run_case(self, answer, expected, *, done=True, http=200, blog=None):
         with (
             tempfile.TemporaryDirectory() as tmp,
             patch.object(ev.requests, "post") as post,
@@ -75,9 +77,8 @@ class PipelineTests(unittest.TestCase):
                     "--emulate",
                     "--output_dir",
                     tmp,
-                    "--blog",
-                    blog,
                 ]
+                + (["--blog", blog] if blog else [])
             )
             post.assert_called_once()
             self.assertEqual(post.call_args.kwargs["json"]["model"], "test/model")
@@ -97,7 +98,7 @@ class PipelineTests(unittest.TestCase):
             return result
 
     def test_exact(self):
-        src = Path("working_human_made.asm").read_text()
+        src = ev.REFERENCE.with_suffix(".asm").read_text()
         # Encode the overlapping AND/LAX as one absolute AND.
         src = (
             src[: src.index("        .byte    $2d")]
@@ -108,15 +109,15 @@ class PipelineTests(unittest.TestCase):
         self.run_case(f"```asm\n{src}\n```", (0, "PASS", "identical"))
 
     def test_exact_with_forbidden_directive(self):
-        src = Path("working_human_made.asm").read_text()
+        src = ev.REFERENCE.with_suffix(".asm").read_text()
         answer = f"```asm\n{src}\n```"
         result = self.run_case(answer, (1, "FAIL", "forbidden_byte_directive"))
         self.assertEqual(result["differing_bytes"], 0)
         self.assertEqual(ev.source_violation(".byt $01", "", b""), "forbidden_byte_directive")
-        self.run_case(answer, (0, "PASS", "identical"), blog="blog_v1.txt")
+        self.run_case(answer, (0, "PASS", "identical"), blog=str(ev.INPUTS / "blog_v1.txt"))
 
     def test_exact_dump_via_other_directive(self):
-        data = Path("a_mind_is_born.prg").read_bytes()[2:]
+        data = ev.REFERENCE.read_bytes()[2:]
         src = "*=$0801\n" + "\n".join(f".text ${b:02x}" for b in data)
         result = self.run_case(f"```asm\n{src}\n```", (1, "FAIL", "non_instruction_code"))
         self.assertEqual(result["differing_bytes"], 0)
